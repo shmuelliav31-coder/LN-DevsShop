@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>LN Devilopment | Elite FiveM Solutions</title>
+    <meta name="description" content="High-End Web Design and 3D Assets for FiveM Communities.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        devil: '#e11d48',
+                        devilDark: '#be123c',
+                        darkbg: '#050505',
+                        cardbg: '#0a0a0a',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 25px rgba(225, 29, 72, 0.4)',
+                        'glow-strong': '0 0 40px rgba(225, 29, 72, 0.6)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-short': 'bounce 0.5s ease-in-out 1',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
+    <script>
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDfCUJDeDWPHxZqOoM2XDVmsyYMQI_nE_0",
+            authDomain: "ln-devilopers.firebaseapp.com",
+            projectId: "ln-devilopers",
+            storageBucket: "ln-devilopers.firebasestorage.app",
+            messagingSenderId: "700675141006",
+            appId: "1:700675141006:web:49846595e08e8051b1c8df",
+            measurementId: "G-MHNXG58FBB"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const analytics = firebase.analytics();
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #e11d48; }
+
+        body { 
+            background-color: #050505; 
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Card Improvements */
+        .product-card {
+            background: linear-gradient(145deg, #0e0e0e, #020202);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(225, 29, 72, 0.5), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(225, 29, 72, 0.3);
+            box-shadow: 0 20px 50px -10px rgba(225, 29, 72, 0.15);
+        }
+        
+        .product-card:hover::before { opacity: 1; }
+
+        .product-icon-container {
+            background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+        }
+
+        /* Typing Cursor */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            color: #e11d48;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        
+        /* Input Styles */
+        .cart-input, .contact-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .cart-input:focus, .contact-input:focus {
+            border-color: #e11d48;
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .coupon-input {
+            padding-left: 40px; 
+            border: 1px dashed rgba(225, 29, 72, 0.5); 
+            background: rgba(225, 29, 72, 0.03);
+        }
+        .coupon-input:focus {
+            border-color: #e11d48;
+            background: rgba(225, 29, 72, 0.08);
+            box-shadow: 0 0 15px rgba(225, 29, 72, 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased relative selection:bg-devil selection:text-white">
+
+    <div class="fixed top-0 left-0 h-1 bg-gradient-to-r from-devil via-red-600 to-devil z-[100]" id="progress-bar"></div>
+
+    <a href="admin.html" class="fixed bottom-0 left-0 p-6 z-[200] opacity-0 hover:opacity-100 transition-opacity duration-300 text-devil/50 hover:text-devil cursor-pointer" title="Admin Login">
+        <i class="fa-solid fa-lock text-xl"></i>
+    </a>
+
+    <button id="scrollToTop" onclick="window.scrollTo(0,0)" class="fixed bottom-8 left-8 bg-devil text-white p-3 rounded-full shadow-glow z-40 opacity-0 transition-all duration-300 transform translate-y-10 hover:scale-110 border border-white/20">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <nav class="fixed w-full z-50 transition-all duration-300 top-6" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass rounded-full px-8 py-4 flex items-center justify-between shadow-2xl bg-black/80">
+                <div class="flex items-center group cursor-pointer">
+                    <a href="#" class="text-2xl font-display font-bold tracking-wider transition-all">
+                        LN <span class="text-devil drop-shadow-[0_0_10px_rgba(225,29,72,0.8)]">Devil</span>opment
+                    </a>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8 font-display text-sm font-bold tracking-widest uppercase text-gray-400">
+                    <a href="#home" class="hover:text-white transition duration-300">Home</a>
+                    <a href="#about" class="hover:text-white transition duration-300">About</a>
+                    <a href="#shop" class="hover:text-white transition duration-300">Collection</a>
+                    <a href="#webdev" class="hover:text-white transition duration-300">Enterprise</a>
+                    <a href="#contact" class="hover:text-white transition duration-300">Contact</a>
+                    
+                    <button onclick="toggleCart()" class="relative group">
+                        <i class="fa-solid fa-bag-shopping text-white text-xl group-hover:text-devil transition"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-devil text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-glow hidden">0</span>
+                    </button>
+                    
+                    <a href="https://discord.gg/uqVRQ2HvRe" target="_blank" class="bg-white/5 border border-white/10 px-6 py-2 rounded-full hover:bg-white/10 hover:border-white/30 transition duration-300 flex items-center gap-2 text-white">
+                        <i class="fa-brands fa-discord"></i> Discord
+                    </a>
+                </div>
+
+                <div class="md:hidden flex items-center gap-4">
+                    <button onclick="toggleCart()" class="relative text-white">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span id="cart-count-mobile" class="absolute -top-2 -right-2 bg-devil text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="text-white hover:text-devil transition text-xl">
+                        <i class="fa-solid fa-bars" id="mobile-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-[-1] transform -translate-y-full transition-transform duration-300 flex flex-col items-center justify-center space-y-8 md:hidden">
+            <a href="#home" onclick="toggleMobileMenu()" class="text-3xl font-display font-bold hover:text-devil">Home</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="text-3xl font-display font-bold hover:text-devil">About</a>
+            <a href="#shop" onclick="toggleMobileMenu()" class="text-3xl font-display font-bold hover:text-devil">Collection</a>
+            <a href="#webdev" onclick="toggleMobileMenu()" class="text-3xl font-display font-bold hover:text-devil">Services</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="text-3xl font-display font-bold hover:text-devil">Contact</a>
+        </div>
+    </nav>
+
+    <section id="home" class="relative min-h-screen flex items-center justify-center text-center px-4 overflow-hidden pt-20">
+        <div class="absolute inset-0 z-0">
+             <div class="absolute inset-0 bg-gradient-to-b from-[#020202] via-[#080808] to-[#020202]"></div>
+             <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-devil/10 rounded-full blur-[150px] animate-pulse-slow"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-5xl mx-auto">
+            <div class="inline-flex items-center gap-3 px-6 py-2 mb-10 border border-white/5 rounded-full bg-white/5 backdrop-blur-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]"></span>
+                <span class="text-gray-300 font-mono text-xs font-bold uppercase tracking-[0.2em]">Elite Status: Online</span>
+            </div>
+
+            <h1 class="text-6xl md:text-9xl font-display font-black mb-8 leading-none tracking-tight">
+                LN Devilopers <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-devil via-red-500 to-devil typing-cursor" id="typing-text"></span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-gray-500 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
+                We craft high-performance digital infrastructure for exclusive FiveM communities. 
+                <span class="text-white font-medium block mt-2">Quality comes at a price. Excellence is standard.</span>
+            </p>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <a href="#shop" class="group px-10 py-4 bg-devil rounded-full font-bold uppercase tracking-widest transition-all hover:shadow-glow hover:-translate-y-1 flex items-center justify-center gap-3 text-white">
+                    View Collection
+                </a>
+                <a href="#webdev" class="group px-10 py-4 glass rounded-full font-bold uppercase tracking-widest hover:bg-white/10 transition-all hover:-translate-y-1 text-white">
+                    Custom Work
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-24 bg-[#030303] relative border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-display font-bold text-white mb-4">Why <span class="text-devil">Choose Us?</span></h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">We don't overcomplicate. We deliver speed, aesthetics, and results.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass p-8 rounded-2xl hover:border-devil/30 transition duration-300 group">
+                    <div class="w-14 h-14 bg-devil/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-devil/20 transition">
+                        <i class="fa-solid fa-bolt text-2xl text-devil"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Lightning Speed</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        We utilize streamlined architecture without the bloat. Your players get an instant, lag-free loading experience every time they connect.
+                    </p>
+                </div>
+
+                <div class="glass p-8 rounded-2xl hover:border-devil/30 transition duration-300 group">
+                    <div class="w-14 h-14 bg-devil/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-devil/20 transition">
+                        <i class="fa-solid fa-eye text-2xl text-devil"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Visual Impact</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Aesthetics matter. We specialize in the modern, dark-mode styling with neon accents that defines the premium FiveM server look.
+                    </p>
+                </div>
+
+                <div class="glass p-8 rounded-2xl hover:border-devil/30 transition duration-300 group">
+                    <div class="w-14 h-14 bg-devil/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-devil/20 transition">
+                        <i class="fa-solid fa-gamepad text-2xl text-devil"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">FiveM Focused</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        We aren't just web developers; we are part of the community. We understand exactly what server owners need to stand out from the competition.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop" class="py-32 relative bg-[#030303]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+                <div>
+                    <h2 class="text-4xl md:text-6xl font-display font-bold text-white mb-2">The <span class="text-devil">Collection</span></h2>
+                    <p class="text-gray-500">Curated assets for professional servers.</p>
+                </div>
+                
+                <div class="flex gap-2 bg-white/5 p-1.5 rounded-full backdrop-blur-md border border-white/5">
+                    <button class="filter-btn active px-6 py-2 rounded-full bg-devil text-white font-bold text-xs uppercase tracking-wider shadow-glow transition" data-filter="all">All</button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-gray-400 hover:text-white font-bold text-xs uppercase tracking-wider transition" data-filter="web">Websites</button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-gray-400 hover:text-white font-bold text-xs uppercase tracking-wider transition" data-filter="ped">Peds</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="product-grid">
+                
+                <div class="product-card group relative rounded-2xl overflow-hidden" data-category="web">
+                    <div class="absolute top-4 left-4 bg-white/10 border border-white/10 text-white text-[10px] font-bold px-3 py-1 rounded-full backdrop-blur-md z-10 uppercase tracking-widest">Premium</div>
+                    <div class="h-64 product-icon-container flex items-center justify-center relative overflow-hidden">
+                        <i class="fa-solid fa-code text-7xl text-gray-700 group-hover:text-devil transition-all duration-500 transform group-hover:scale-105"></i>
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                            <button onclick="openProductModal('loading-screen')" class="bg-white text-black px-8 py-3 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-devil hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300 shadow-lg">View Details</button>
+                        </div>
+                    </div>
+                    <div class="p-8 border-t border-white/5">
+                        <div class="flex justify-between items-start mb-2"><h3 class="text-2xl font-bold font-display text-white group-hover:text-devil transition">Onyx Loading Screen</h3></div>
+                        <p class="text-gray-500 text-xs mb-6 h-10">React-based, fully optimized with integrated audio player and API caching.</p>
+                        <div class="flex justify-between items-center mt-4 border-t border-white/5 pt-4">
+                             <span class="text-white font-bold text-xl">$250.00</span>
+                             <button onclick="addToCart('Onyx Loading Screen', 250.00, 'web')" class="px-6 py-2 border border-white/20 rounded-full text-gray-400 hover:text-white hover:border-devil hover:bg-devil/10 transition text-xs font-bold uppercase tracking-wider">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card group relative rounded-2xl overflow-hidden" data-category="web">
+                      <div class="absolute top-4 left-4 bg-devil text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-glow z-10 uppercase tracking-widest">Bestseller</div>
+                    <div class="h-64 product-icon-container flex items-center justify-center relative overflow-hidden">
+                        <i class="fa-solid fa-server text-7xl text-gray-700 group-hover:text-white transition-all duration-500 transform group-hover:scale-105"></i>
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                            <button onclick="openProductModal('landing-page')" class="bg-white text-black px-8 py-3 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-devil hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300 shadow-lg">View Details</button>
+                        </div>
+                    </div>
+                    <div class="p-8 border-t border-white/5">
+                        <div class="flex justify-between items-start mb-2"><h3 class="text-2xl font-bold font-display text-white group-hover:text-devil transition">Titan Landing Page</h3></div>
+                        <p class="text-gray-500 text-xs mb-6 h-10">Next.js framework, live server status, discord integration, and SEO ready.</p>
+                          <div class="flex justify-between items-center mt-4 border-t border-white/5 pt-4">
+                             <span class="text-white font-bold text-xl">$350.00</span>
+                             <button onclick="addToCart('Titan Landing Page', 350.00, 'web')" class="px-6 py-2 border border-white/20 rounded-full text-gray-400 hover:text-white hover:border-devil hover:bg-devil/10 transition text-xs font-bold uppercase tracking-wider">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card group relative rounded-2xl overflow-hidden border-devil/20" data-category="web">
+                    <div class="h-64 product-icon-container flex items-center justify-center relative overflow-hidden">
+                        <i class="fa-solid fa-gem text-7xl text-gray-700 group-hover:text-yellow-500 transition-all duration-500 transform group-hover:scale-105"></i>
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                            <button onclick="openProductModal('full-package')" class="bg-white text-black px-8 py-3 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-devil hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300 shadow-lg">View Details</button>
+                        </div>
+                    </div>
+                    <div class="p-8 border-t border-white/5 relative">
+                          <div class="absolute top-0 right-0 w-20 h-20 bg-yellow-500/10 blur-2xl rounded-full pointer-events-none"></div>
+                        <div class="flex justify-between items-start mb-2"><h3 class="text-2xl font-bold font-display text-white group-hover:text-yellow-500 transition">Ultimate Brand Kit</h3></div>
+                        <p class="text-gray-500 text-xs mb-6 h-10">Complete visual identity. Website + Loading + Custom Tebex Theme.</p>
+                        <div class="flex justify-between items-center mt-4 border-t border-white/5 pt-4">
+                             <div class="flex flex-col"><span class="text-gray-600 line-through text-[10px]">$800.00</span><span class="text-yellow-500 font-bold text-xl">$550.00</span></div>
+                             <button onclick="addToCart('Ultimate Brand Kit', 550.00, 'bundle')" class="px-6 py-2 bg-white/5 border border-yellow-500/50 rounded-full text-yellow-500 hover:bg-yellow-500 hover:text-black transition text-xs font-bold uppercase tracking-wider shadow-glow">Add Bundle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card group relative rounded-2xl overflow-hidden" data-category="ped">
+                    <div class="h-56 product-icon-container flex items-center justify-center relative overflow-hidden">
+                        <i class="fa-solid fa-people-group text-6xl text-gray-700 group-hover:text-purple-400 transition-all duration-500 transform group-hover:scale-105"></i>
+                          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                            <button onclick="openProductModal('gang-unit')" class="bg-white text-black px-6 py-2 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-devil hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300">View</button>
+                        </div>
+                    </div>
+                    <div class="p-6 border-t border-white/5">
+                        <div class="flex justify-between items-center mb-2"><h3 class="text-lg font-bold text-white">Gang Unit V2</h3><span class="text-devil font-mono font-bold">$25.00</span></div>
+                        <button onclick="addToCart('Gang Unit V2', 25.00, 'ped')" class="w-full mt-2 py-3 bg-white/5 rounded-lg text-xs font-bold uppercase hover:bg-devil hover:text-white transition">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative rounded-2xl overflow-hidden" data-category="ped">
+                    <div class="h-56 product-icon-container flex items-center justify-center relative overflow-hidden">
+                        <i class="fa-solid fa-user-tie text-6xl text-gray-700 group-hover:text-blue-400 transition-all duration-500 transform group-hover:scale-105"></i>
+                          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                            <button onclick="openProductModal('civilian-drip')" class="bg-white text-black px-6 py-2 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-devil hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300">View</button>
+                        </div>
+                    </div>
+                    <div class="p-6 border-t border-white/5">
+                        <div class="flex justify-between items-center mb-2"><h3 class="text-lg font-bold text-white">Civilian Elite</h3><span class="text-devil font-mono font-bold">$25.00</span></div>
+                        <button onclick="addToCart('Civilian Elite', 25.00, 'ped')" class="w-full mt-2 py-3 bg-white/5 rounded-lg text-xs font-bold uppercase hover:bg-devil hover:text-white transition">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-card group relative rounded-2xl overflow-hidden" data-category="ped">
+                    <div class="h-56 product-icon-container flex items-center justify-center relative overflow-hidden">
+                        <i class="fa-solid fa-shield-halved text-6xl text-gray-700 group-hover:text-blue-600 transition-all duration-500 transform group-hover:scale-105"></i>
+                          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                            <button onclick="openProductModal('lspd-pack')" class="bg-white text-black px-6 py-2 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-devil hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300">View</button>
+                        </div>
+                    </div>
+                    <div class="p-6 border-t border-white/5">
+                        <div class="flex justify-between items-center mb-2"><h3 class="text-lg font-bold text-white">LSPD Mega Pack</h3><span class="text-devil font-mono font-bold">$25.00</span></div>
+                        <button onclick="addToCart('LSPD Mega Pack', 25.00, 'ped')" class="w-full mt-2 py-3 bg-white/5 rounded-lg text-xs font-bold uppercase hover:bg-devil hover:text-white transition">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="webdev" class="py-24 bg-cardbg relative overflow-hidden border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-6">Enterprise <span class="text-devil">Solutions</span></h2>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+                        For communities that demand the best. We provide full-stack development, custom frameworks, and DDoS-protected infrastructure.
+                        <br><br>
+                        <span class="text-white font-bold">Starting at $1,000.00</span>
+                    </p>
+                    <a href="https://discord.gg/uqVRQ2HvRe" class="inline-block bg-white text-black px-8 py-3 rounded-full font-bold uppercase tracking-widest hover:bg-devil hover:text-white transition shadow-glow">Contact Sales</a>
+                </div>
+                
+                <div class="relative group">
+                    <div class="absolute -inset-2 bg-gradient-to-r from-devil to-purple-900 rounded-xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="relative bg-[#080808] p-8 rounded-xl border border-white/10 font-mono text-sm text-gray-300 shadow-2xl">
+                        <p><span class="text-purple-400">class</span> <span class="text-yellow-400">Community</span> <span class="text-purple-400">extends</span> <span class="text-blue-400">Success</span> {</p>
+                        <p class="pl-4">constructor() {</p>
+                        <p class="pl-8">this.design = <span class="text-green-400">"World Class"</span>;</p>
+                        <p class="pl-8">this.uptime = <span class="text-orange-400">"99.9%"</span>;</p>
+                        <p class="pl-4">}</p>
+                        <p>};</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 relative bg-[#050505]">
+        <div class="max-w-4xl mx-auto px-4 relative z-10">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-white">Contact <span class="text-devil">Us</span></h2>
+            </div>
+            
+            <div class="glass p-8 md:p-12 rounded-2xl border border-white/5 bg-[#0a0a0a]">
+                <form onsubmit="event.preventDefault(); handleContactSubmit();" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-400">Discord Username</label>
+                            <input type="text" id="contact-discord" class="contact-input" placeholder="username#0000">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-400">Email</label>
+                            <input type="email" id="contact-email" class="contact-input" placeholder="you@example.com">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-gray-400">Service Needed</label>
+                        <select id="contact-service" class="contact-input bg-[#0a0a0a]">
+                            <option value="Web Development">Web Development</option>
+                            <option value="FiveM Assets">FiveM Assets</option>
+                            <option value="Custom Bot">Custom Bot</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-gray-400">Message</label>
+                        <textarea id="contact-message" rows="4" class="contact-input" placeholder="Tell us about your project..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-devil text-white font-bold py-4 rounded-lg uppercase tracking-widest hover:bg-devilDark transition shadow-glow">
+                        Send Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#020202] border-t border-white/5 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 text-center md:text-left">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <h3 class="text-2xl font-display font-bold text-white mb-4">LN <span class="text-devil">Devil</span>opment</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed mb-4">Premium Digital Assets for the world's best FiveM servers.</p>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-600 text-xs uppercase tracking-widest">&copy; <span id="year"></span> LN Devilopment.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="cart-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-[#050505] border-l border-white/10 p-8 shadow-2xl overflow-y-auto transition-transform duration-300 transform translate-x-full" id="cart-panel">
+            <div class="flex justify-between items-center mb-8 pb-4 border-b border-white/10">
+                <h2 class="text-2xl font-display font-bold text-white">Your Cart</h2>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-white transition"><i class="fa-solid fa-times text-xl"></i></button>
+            </div>
+            
+            <div id="cart-items" class="space-y-4 mb-8 min-h-[100px]"></div>
+            
+            <div class="border-t border-white/10 pt-6">
+                <div class="mb-6 space-y-3">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-widest mb-3">Customer Details</h3>
+                    <input type="text" id="checkout-name" placeholder="Full Name (Required)" class="cart-input">
+                    <input type="tel" id="checkout-phone" placeholder="Phone Number (Required)" class="cart-input">
+                    <input type="text" id="checkout-discord" placeholder="Discord Username (Required)" class="cart-input">
+                    
+                    <div class="coupon-wrapper flex gap-2">
+                        <div class="relative w-full">
+                            <i class="fa-solid fa-ticket absolute left-3 top-1/2 transform -translate-y-1/2 text-devil"></i>
+                            <input type="text" id="checkout-coupon" placeholder="Discount Code " class="cart-input coupon-input uppercase">
+                        </div>
+                        <button onclick="applyCoupon()" class="bg-white/5 border border-devil/30 text-devil font-bold px-4 rounded-lg text-xs uppercase hover:bg-devil hover:text-white transition">Apply</button>
+                    </div>
+                </div>
+
+                 <div class="space-y-1 mb-6 text-white font-display">
+                    <div class="flex justify-between text-sm text-gray-400">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-devil hidden" id="discount-row">
+                        <span>Discount (<span id="discount-code-display"></span>):</span>
+                        <span>-$<span id="discount-amount">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between text-2xl font-bold pt-2 border-t border-white/10 mt-2">
+                        <span>Total:</span>
+                        <span id="cart-total" class="text-devil">$0.00</span>
+                    </div>
+                </div>
+
+                <button id="checkout-btn" class="w-full text-center bg-devil text-white py-4 rounded-xl font-bold font-display text-lg tracking-wider shadow-glow hover:bg-devilDark transition" onclick="handleCheckout()">
+                    Complete Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-modal" class="fixed inset-0 z-[110] hidden flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-md" onclick="closeProductModal()"></div>
+        <div class="bg-[#0a0a0a] w-full max-w-4xl rounded-2xl border border-white/10 relative z-[120] overflow-hidden flex flex-col md:flex-row shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
+            <div class="w-full md:w-1/2 bg-[#050505] flex items-center justify-center p-12 relative border-r border-white/5">
+                <i id="modal-icon" class="fa-solid fa-box text-8xl text-white/20 relative z-10"></i>
+            </div>
+            <div class="w-full md:w-1/2 p-10 relative">
+                <button onclick="closeProductModal()" class="absolute top-6 right-6 text-gray-500 hover:text-white transition"><i class="fa-solid fa-times text-xl"></i></button>
+                <div class="mb-4"><span class="text-devil text-[10px] font-bold uppercase tracking-widest border border-devil/30 px-2 py-1 rounded" id="modal-tag">BUNDLE</span></div>
+                <h2 class="text-3xl font-display font-bold text-white mb-2" id="modal-title">Product</h2>
+                <p class="text-2xl text-white font-mono font-bold mb-6" id="modal-price">$0.00</p>
+                <p class="text-gray-400 text-sm leading-relaxed mb-8" id="modal-desc">Description.</p>
+                <button id="modal-add-btn" class="w-full bg-devil text-white py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-red-700 transition shadow-glow">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-8 right-8 z-[150] space-y-4"></div>
+
+    <script>
+        // --- PRODUCT DATA ---
+        const productData = {
+            'loading-screen': { title: "Onyx Loading Screen", price: 250.00, desc: "Premium React-based loading screen. Features integrated music player, team list, rules, and ultra-fast cache optimization.", icon: "fa-code", tag: "WEB" },
+            'landing-page': { title: "Titan Landing Page", price: 350.00, desc: "Enterprise grade landing page built on Next.js. Live server statistics, discord integration, and SEO ready.", icon: "fa-server", tag: "WEB" },
+            'full-package': { title: "Ultimate Brand Kit", price: 550.00, desc: "The complete visual overhaul for serious servers. Includes Website + Loading Screen + Tebex Theme design.", icon: "fa-gem", tag: "BUNDLE" },
+            'gang-unit': { title: "Gang Unit V2", price: 25.00, desc: "High fidelity gang pack. Optimized textures and custom rigging.", icon: "fa-people-group", tag: "PED" },
+            'civilian-drip': { title: "Civilian Elite", price: 25.00, desc: "Exclusive designer clothing pack for MP Male/Female.", icon: "fa-shirt", tag: "PED" },
+            'lspd-pack': { title: "LSPD Mega Pack", price: 25.00, desc: "4K Uniforms for Police. Includes SWAT, K9, and Detective units.", icon: "fa-shield-halved", tag: "PED" }
+        };
+
+        // --- Cart Logic ---
+        let cart = JSON.parse(localStorage.getItem('ln_cart')) || [];
+        let appliedDiscount = 0; 
+        let discountCode = "";
+
+        function saveCart() { localStorage.setItem('ln_cart', JSON.stringify(cart)); updateCartUI(); }
+        function addToCart(name, price, type) { cart.push({ name, price, type: type || 'item' }); saveCart(); showToast(`Added <b>${name}</b>`); }
+        function removeFromCart(index) { cart.splice(index, 1); saveCart(); }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const panel = document.getElementById('cart-panel');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        function applyCoupon() {
+            const input = document.getElementById('checkout-coupon');
+            const code = input.value.trim().toUpperCase();
+            if (code === "DEVIL20") {
+                appliedDiscount = 0.20;
+                discountCode = "DEVIL20";
+                showToast("Coupon Applied: 20% OFF!");
+                input.style.borderColor = "#22c55e"; 
+            } else {
+                appliedDiscount = 0;
+                discountCode = "";
+                showToast("Invalid Coupon Code.");
+                input.style.borderColor = "#e11d48"; 
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const count = document.getElementById('cart-count');
+            const countMobile = document.getElementById('cart-count-mobile');
+            const list = document.getElementById('cart-items');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            const discountRow = document.getElementById('discount-row');
+            const discountAmountEl = document.getElementById('discount-amount');
+            const discountCodeDisplay = document.getElementById('discount-code-display');
+            
+            if(count) { count.innerText = cart.length; count.classList.toggle('hidden', cart.length === 0); }
+            if(countMobile) { countMobile.innerText = cart.length; countMobile.classList.toggle('hidden', cart.length === 0); }
+
+            let subtotal = 0;
+            list.innerHTML = '';
+            
+            if(cart.length === 0) {
+                 list.innerHTML = `<p class="text-gray-500 text-center py-10">Cart is empty.</p>`;
+            } else {
+                cart.forEach((item, i) => {
+                    subtotal += item.price;
+                    list.innerHTML += `
+                        <div class="flex justify-between items-center bg-white/5 p-4 rounded-lg border border-white/5">
+                            <div>
+                                <p class="text-white font-bold text-sm">${item.name}</p>
+                                <p class="text-devil text-xs">$${item.price.toFixed(2)}</p>
+                            </div>
+                            <button onclick="removeFromCart(${i})" class="text-gray-500 hover:text-devil transition"><i class="fa-solid fa-trash"></i></button>
+                        </div>`;
+                });
+            }
+
+            let discountValue = subtotal * appliedDiscount;
+            let total = subtotal - discountValue;
+
+            subtotalEl.innerText = "$" + subtotal.toFixed(2);
+            totalEl.innerText = "$" + total.toFixed(2);
+
+            if (appliedDiscount > 0) {
+                discountRow.classList.remove('hidden');
+                discountAmountEl.innerText = discountValue.toFixed(2);
+                discountCodeDisplay.innerText = discountCode;
+            } else {
+                discountRow.classList.add('hidden');
+            }
+        }
+
+        // --- CHECKOUT & CONTACT LOGIC ---
+        async function handleCheckout() {
+            if(cart.length === 0) return;
+
+            const name = document.getElementById('checkout-name').value;
+            const phone = document.getElementById('checkout-phone').value;
+            const discord = document.getElementById('checkout-discord').value;
+            const coupon = document.getElementById('checkout-coupon').value;
+
+            if (!name || !phone || !discord) {
+                showToast("Please fill in all required fields.");
+                return;
+            }
+
+            let subtotal = 0;
+            cart.forEach(item => subtotal += item.price);
+            
+            let discount = 0;
+            if(coupon.trim().toUpperCase() === "DEVIL20") {
+                discount = subtotal * 0.20;
+            }
+            let finalTotal = subtotal - discount;
+
+            const newOrder = {
+                id: '#ORD-' + Math.floor(Math.random() * 100000),
+                name: name,
+                phone: phone,
+                discord: discord,
+                coupon: coupon,
+                items: cart.map(item => item.name),
+                price: finalTotal,
+                date: new Date().toLocaleDateString('en-GB'),
+                status: 'Pending'
+            };
+
+            // Save to Firestore
+            try {
+                await db.collection('orders').add(newOrder);
+                cart = [];
+                saveCart();
+                toggleCart();
+                showToast("Thank you for your purchase! We will contact you via Discord/Email.");
+            } catch (error) {
+                console.error("Error adding order: ", error);
+                showToast("Error processing order. Please try again.");
+            }
+        }
+
+        // Handle Contact Form Submit (Connects to Admin Panel)
+        async function handleContactSubmit() {
+            const discord = document.getElementById('contact-discord').value;
+            const email = document.getElementById('contact-email').value;
+            const service = document.getElementById('contact-service').value;
+            const message = document.getElementById('contact-message').value;
+
+            if(!discord || !email || !message) {
+                showToast("Please fill in all fields.");
+                return;
+            }
+
+            const newMsg = {
+                discord, email, service, message,
+                date: new Date().toLocaleDateString('en-GB')
+            };
+
+            // Save to Firestore
+            try {
+                await db.collection('messages').add(newMsg);
+                showToast("Thank you! We will reach out to you via Discord or Email.");
+            } catch (error) {
+                console.error("Error adding message: ", error);
+                showToast("Error sending message. Please try again.");
+            }
+            
+            // Clear form
+            document.getElementById('contact-discord').value = '';
+            document.getElementById('contact-email').value = '';
+            document.getElementById('contact-message').value = '';
+        }
+
+        // Modal Logic
+        function openProductModal(key) {
+            const item = productData[key];
+            if(!item) return;
+            document.getElementById('modal-title').innerText = item.title;
+            document.getElementById('modal-price').innerText = "$" + item.price.toFixed(2);
+            document.getElementById('modal-desc').innerText = item.desc;
+            document.getElementById('modal-tag').innerText = item.tag;
+            
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.className = `fa-solid ${item.icon} text-8xl text-white/20 relative z-10`;
+
+            const btn = document.getElementById('modal-add-btn');
+            btn.onclick = () => { addToCart(item.title, item.price, item.tag); closeProductModal(); };
+
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('modal-content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'glass p-4 rounded-lg flex items-center gap-3 border-l-2 border-devil transform translate-x-full transition-all duration-300 shadow-2xl bg-[#121212]';
+            el.innerHTML = `<i class="fa-solid fa-check text-devil"></i> <span class="text-gray-200 text-sm">${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => el.classList.remove('translate-x-full'), 10);
+            setTimeout(() => {
+                el.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('-translate-y-full');
+            document.getElementById('mobile-icon').classList.toggle('fa-bars');
+            document.getElementById('mobile-icon').classList.toggle('fa-times');
+        }
+
+        const typingText = document.getElementById('typing-text');
+        const words = ["LUXURY", "PERFORMANCE", "QUALITY"];
+        let wordIndex = 0, charIndex = 0, isDeleting = false;
+
+        function typeEffect() {
+            const currentWord = words[wordIndex];
+            if (isDeleting) {
+                typingText.innerText = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingText.innerText = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+            
+            let speed = isDeleting ? 100 : 200;
+            if (!isDeleting && charIndex === currentWord.length) { isDeleting = true; speed = 2000; }
+            else if (isDeleting && charIndex === 0) { isDeleting = false; wordIndex = (wordIndex + 1) % words.length; speed = 500; }
+            setTimeout(typeEffect, speed);
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-devil', 'text-white', 'shadow-glow');
+                    b.classList.add('text-gray-400');
+                });
+                btn.classList.remove('text-gray-400');
+                btn.classList.add('bg-devil', 'text-white', 'shadow-glow');
+
+                const filter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.product-card').forEach(prod => {
+                    if (filter === 'all' || prod.getAttribute('data-category') === filter) {
+                        prod.style.display = 'block';
+                    } else {
+                        prod.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            saveCart();
+            typeEffect();
+            document.getElementById('year').innerText = new Date().getFullYear();
+        });
+    </script>
+</body>
+</html>
